@@ -34,7 +34,9 @@ def models():
             'MichalK25',
             'EastSeaK12',
             'ProjectLiK11',
-            'ProLi14']
+            'ProLi14',
+            'LH12',
+            'LH13']
 
 # population names for all models
 def populations(model):
@@ -506,6 +508,33 @@ def populations(model):
                 ('Old Nepal(Samdzong)', '古高原(尼泊尔)'),
                 ('South India(Irula)', '南印度(伊鲁拉)'),
                 ('Old Central Chinese(Ping Liang Tai)', '古华中(平粮台遗址)')]
+    elif model == 'LH12':
+        return [('India', '印度'),
+                ('ANA', '古北欧亚'),
+                ('Fujia', '傅家'),
+                ('Andronovo', '安德罗诺沃'),
+                ('Tibet', '藏族'),
+                ('Yangshao', '仰韶'),
+                ('Hanben_IA', '汉本铁器时代'),
+                ('Iran_N', '伊朗新石器'),
+                ('Jomon', '绳文'),
+                ('African', '非洲'),
+                ('WHG', '西部狩猎采集'),
+                ('ENF', '早期欧洲农民')]
+    elif model == 'LH13':
+        return [('Taiwan_IA', '台湾铁器时代'),
+                ('ANA', '古北欧亚'),
+                ('Dawenkou_Beiqian', '大汶口(北阡)'),
+                ('Andronovo', '安德罗诺沃'),
+                ('Tibet_LNBA', '西藏晚期新石器'),
+                ('Guangxi_Banda', '广西板大'),
+                ('Yangshao_Shaanxi', '仰韶(陕西)'),
+                ('Iran_N', '伊朗新石器'),
+                ('Jomon', '绳文'),
+                ('African', '非洲'),
+                ('ASI_Onge', '安达曼ASI'),
+                ('WHG', '西部狩猎采集'),
+                ('ENF', '早期欧洲农民')]
     else:
         print('Model does not exist!')
         return None
