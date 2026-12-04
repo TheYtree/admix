@@ -35,8 +35,7 @@ def models():
             'EastSeaK12',
             'ProjectLiK11',
             'ProLi14',
-            'LH12',
-            'LH13']
+            'LH16_WGS']
 
 # population names for all models
 def populations(model):
@@ -508,33 +507,23 @@ def populations(model):
                 ('Old Nepal(Samdzong)', '古高原(尼泊尔)'),
                 ('South India(Irula)', '南印度(伊鲁拉)'),
                 ('Old Central Chinese(Ping Liang Tai)', '古华中(平粮台遗址)')]
-    elif model == 'LH12':
-        return [('India', '印度'),
-                ('ANA', '古北欧亚'),
-                ('Fujia', '傅家'),
-                ('Andronovo', '安德罗诺沃'),
-                ('Tibet', '藏族'),
-                ('Yangshao', '仰韶'),
-                ('Hanben_IA', '汉本铁器时代'),
-                ('Iran_N', '伊朗新石器'),
-                ('Jomon', '绳文'),
-                ('African', '非洲'),
-                ('WHG', '西部狩猎采集'),
-                ('ENF', '早期欧洲农民')]
-    elif model == 'LH13':
-        return [('Taiwan_IA', '台湾铁器时代'),
-                ('ANA', '古北欧亚'),
-                ('Dawenkou_Beiqian', '大汶口(北阡)'),
-                ('Andronovo', '安德罗诺沃'),
-                ('Tibet_LNBA', '西藏晚期新石器'),
-                ('Guangxi_Banda', '广西板大'),
-                ('Yangshao_Shaanxi', '仰韶(陕西)'),
-                ('Iran_N', '伊朗新石器'),
-                ('Jomon', '绳文'),
-                ('African', '非洲'),
-                ('ASI_Onge', '安达曼ASI'),
-                ('WHG', '西部狩猎采集'),
-                ('ENF', '早期欧洲农民')]
+    elif model == 'LH16_WGS':
+        return [                ('Yangshao', '仰韶龙山'),
+                ('AASI_Onge', '南亚祖先人群'),
+                ('Yakut', '西伯利亚雅库特'),
+                ('Inland_ANA', '蒙古高原石器时代'),
+                ('Coastal_ANA', '阿穆尔河石器时代'),
+                ('Tibet', '古青藏高原'),
+                ('Chemurcheck', '西域草原切木尔切克'),
+                ('Iran_N', '伊朗石器时代'),
+                ('Chukchi', '北极楚科奇'),
+                ('Proto_Austronesian', '原始南岛'),
+                ('SouthWest_Banda', '中古西南班达洞'),
+                ('Jomon', '绳纹'),
+                ('Beiqian', '北阡文化'),
+                ('ENF', '安纳托利亚农夫'),
+                ('WHG', '西欧猎人'),
+                ('African', '非洲')]
     else:
         print('Model does not exist!')
         return None
