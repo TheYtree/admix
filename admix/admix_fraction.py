@@ -55,13 +55,20 @@ def admix_fraction(model, raw_data_format, raw_data_file=None, tolerance=1e-3):
     bounds = tuple((0, 1) for i in range(n_pop))
     constraints = ({'type': 'eq', 'fun': lambda af: np.sum(af) - 1})
 
-    # MLE
-    # 原实现：单起点(uniform) + 松容差 tol=1e-3（默认）-> SLSQP 过早满足收敛条件，
-    # 常停在次优/退化局部解（例如把单一成分顶到 100%），导致同一祖先群体的样本
-    # 结果不一致、且 >98% 的退化解还会被上层丢弃。修复：
-    #   (1) 收紧 ftol（<=1e-6），让优化真正收敛；
-    #   (2) 若仍落到退化解(最大成分 >99%)或未收敛/非有限，再用少量确定起点重试取最优。
-    # 注意：本次改动只影响数值求解，模型/频率数据与概率模型本身不变。
+    # MLE —— 多起点 + 多局部最优时取「最均匀」的解
+    # 背景：似然曲面存在多个局部最优(稀疏覆盖的模型尤其明显)，SLSQP 落点对
+    # BLAS 线程数/浮点求和顺序敏感，同一批样本会出现 74.37/41.70 这类分叉；
+    # 而似然更高的往往是「把某一成分顶到 80~100%」的尖峰退化解。实践约定
+    # (lyz/theytree)：稀疏覆盖下这种尖峰不算更优，**分布更均匀(熵更大)的解**
+    # 才是应采用的解。因此：
+    #   (1) 收紧 ftol（<=1e-6）让优化真正收敛；
+    #   (2) 固定 seed 多起点(均匀 + 12 个 dirichlet(0.5) + 12 个 dirichlet(1)) 求解，
+    #       收集不同局部最优（起点太少会漏掉「均匀解」的盆地，实测 K47 有的样本
+    #       25 起点里只有 4 个落到均匀解）；
+    #   (3) 在收敛且去重后的局部最优中，取香农熵最大(最均匀)的那个 —— 不按
+    #       似然最大选（似然最大会倾向尖峰退化解）；
+    #   (4) 无收敛解时退回到均匀分布。
+    # 注意：只改数值求解与选解规则，模型/频率数据与概率模型本身不变。
     likelihood_func = lambda af: likelihood(g_major, g_minor, frequency, af)
     ftol = min(abs(float(tolerance)), 1e-6)
 
@@ -70,31 +77,38 @@ def admix_fraction(model, raw_data_format, raw_data_file=None, tolerance=1e-3):
             likelihood_func, x0, bounds=bounds, constraints=constraints,
             method='SLSQP', options={'maxiter': 800, 'ftol': ftol})
 
-    res = _solve(np.ones(n_pop) / n_pop)
+    def _norm(x):
+        x = np.clip(np.asarray(x, dtype=float), 0.0, 1.0)
+        s = x.sum()
+        return x / s if s > 0 else np.ones(n_pop) / n_pop
 
-    def _degenerate(r):
-        return (r is None or (not np.isfinite(r.fun)) or (not r.success)
-                or float(np.max(r.x)) > 0.99)
+    def _entropy(x):
+        p = x[x > 0]
+        return float(-(p * np.log(p)).sum()) if p.size else 0.0
 
-    if _degenerate(res):
-        rng = np.random.default_rng(12345)
-        starts = [rng.dirichlet(np.ones(n_pop)) for _ in range(5)]
-        for k in range(n_pop):  # 各轴顶点附近
-            v = np.full(n_pop, 0.05 / max(n_pop - 1, 1))
-            v[k] = 0.95
-            starts.append(v)
-        for x0 in starts:
-            try:
-                r = _solve(x0)
-            except Exception:
-                continue
-            if np.isfinite(r.fun) and (not np.isfinite(res.fun) or r.fun < res.fun):
-                res = r
+    rng = np.random.default_rng(12345)
+    starts = [np.ones(n_pop) / n_pop]
+    starts += [rng.dirichlet(np.ones(n_pop) * 0.5) for _ in range(12)]
+    starts += [rng.dirichlet(np.ones(n_pop)) for _ in range(12)]
 
-    admix_frac = np.clip(res.x, 0, 1)
-    s = admix_frac.sum()
-    if s > 0:
-        admix_frac = admix_frac / s
+    candidates = []
+    for x0 in starts:
+        try:
+            r = _solve(x0)
+        except Exception:
+            continue
+        if r is None or not np.isfinite(r.fun):
+            continue
+        candidates.append((_norm(r.x), bool(r.success)))
+
+    good = [c for c in candidates if c[1]] or candidates
+    if good:
+        # 去重（同一局部最优的数值抖动）
+        uniq = []
+        for x, _ok in good:
+            if all(np.abs(x - u).max() > 1e-4 for u in uniq):
+                uniq.append(x)
+        admix_frac = max(uniq, key=_entropy)
     else:
         admix_frac = np.ones(n_pop) / n_pop
 
