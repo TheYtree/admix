@@ -35,7 +35,7 @@ def models():
             'EastSeaK12',
             'ProjectLiK11',
             'ProLi14',
-            'LH16_WGS']
+            'LH16_WGS', 'LH16_23MF']
 
 # population names for all models
 def populations(model):
@@ -509,6 +509,23 @@ def populations(model):
                 ('Old Central Chinese(Ping Liang Tai)', '古华中(平粮台遗址)')]
     elif model == 'LH16_WGS':
         return [                ('Yangshao', '仰韶龙山'),
+                ('AASI_Onge', '南亚祖先人群'),
+                ('Yakut', '西伯利亚雅库特'),
+                ('Inland_ANA', '蒙古高原石器时代'),
+                ('Coastal_ANA', '阿穆尔河石器时代'),
+                ('Tibet', '古青藏高原'),
+                ('Chemurcheck', '西域草原切木尔切克'),
+                ('Iran_N', '伊朗石器时代'),
+                ('Chukchi', '北极楚科奇'),
+                ('Proto_Austronesian', '原始南岛'),
+                ('SouthWest_Banda', '中古西南班达洞'),
+                ('Jomon', '绳纹'),
+                ('Beiqian', '北阡文化'),
+                ('ENF', '安纳托利亚农夫'),
+                ('WHG', '西欧猎人'),
+                ('African', '非洲')]
+    elif model == 'LH16_23MF':
+        return [('Yangshao', '仰韶龙山'),
                 ('AASI_Onge', '南亚祖先人群'),
                 ('Yakut', '西伯利亚雅库特'),
                 ('Inland_ANA', '蒙古高原石器时代'),
